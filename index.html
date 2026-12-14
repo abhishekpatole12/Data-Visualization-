@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f4">
+  <title>Bucks2Bar | Annual budget</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17231e;
+      background: #f5f7f4;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      --muted: #748078;
+      --line: #e7ece8;
+      --green: #16794c;
+      --green-light: #e7f4ec;
+      --orange: #e38b56;
+    }
+
+    * { box-sizing: border-box; }
+
+    body { margin: 0; min-width: 320px; }
+
+    button, input { font: inherit; }
+    button { border: 0; border-radius: 8px; color: white; background: #000; cursor: pointer; }
+    button:hover { opacity: 0.86; }
+    button:focus-visible { outline: 3px solid #73b78f; outline-offset: 2px; }
+
+    .app-shell { width: min(1120px, calc(100% - 48px)); margin: 0 auto; padding: 38px 0 56px; }
+
+    .topbar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 48px; }
+    .brand { display: flex; align-items: center; gap: 11px; font-size: 19px; font-weight: 750; letter-spacing: -0.5px; }
+    .brand-mark { display: grid; width: 36px; height: 36px; place-items: center; border-radius: 12px; color: white; background: var(--green); }
+    .currency-badge { padding: 8px 12px; border: 1px solid var(--line); border-radius: 999px; color: #59665f; background: white; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; }
+
+    .intro { margin-bottom: 28px; }
+    .eyebrow { margin: 0 0 10px; color: var(--green); font-size: 11px; font-weight: 800; letter-spacing: 0.13em; text-transform: uppercase; }
+    h1 { margin: 0; font-size: clamp(30px, 5vw, 42px); letter-spacing: -1.7px; line-height: 1.12; }
+    .subtitle { margin: 12px 0 0; color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+    .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 28px 0 24px; }
+    .summary-card { padding: 19px 21px; border: 1px solid var(--line); border-radius: 14px; background: white; }
+    .summary-label { display: block; margin-bottom: 12px; color: var(--muted); font-size: 12px; font-weight: 650; }
+    .summary-value { font-size: clamp(20px, 3vw, 25px); font-weight: 750; letter-spacing: -0.8px; }
+    .summary-value.income { color: var(--green); }
+    .summary-value.expenses { color: #c76d3b; }
+
+    .workspace { overflow: hidden; border: 1px solid var(--line); border-radius: 18px; background: white; box-shadow: 0 12px 32px rgb(26 49 37 / 4%); }
+    .username-form { display: flex; flex-direction: column; align-items: flex-start; gap: 9px; padding: 18px 24px; border-bottom: 1px solid var(--line); }
+    .username-form label { font-size: 12px; font-weight: 700; }
+    .username-form input { width: min(100%, 360px); padding: 10px 12px; border: 1px solid #e8ede9; border-radius: 8px; outline: none; background: #fbfcfb; font-size: 13px; }
+    .username-form input:focus { border-color: #69a985; box-shadow: 0 0 0 3px rgb(22 121 76 / 10%); }
+    .form-help, .form-status { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
+    .form-status:not(:empty) { color: var(--green); }
+    .username-submit { padding: 10px 16px; font-size: 12px; font-weight: 700; }
+    .tabs { display: flex; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
+    .tab { position: relative; padding: 9px 14px; color: white; background: #000; cursor: pointer; font-size: 13px; font-weight: 700; }
+    .tab[aria-selected="true"]::after { position: absolute; right: 0; bottom: -1px; left: 0; height: 2px; background: var(--green); content: ""; }
+    .panel { padding: 24px; }
+    .panel[hidden] { display: none; }
+    .section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
+    h2 { margin: 0; font-size: 17px; letter-spacing: -0.35px; }
+    .section-note { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
+    .unit-note { color: var(--muted); font-size: 11px; white-space: nowrap; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; }
+    th { padding: 0 12px 11px; color: var(--muted); font-size: 10px; font-weight: 750; letter-spacing: 0.08em; text-transform: uppercase; }
+    th:first-child, td:first-child { padding-left: 4px; }
+    td { padding: 9px 12px; border-top: 1px solid #f0f3f0; }
+    td:first-child { width: 26%; font-size: 13px; font-weight: 650; }
+    .amount-field { position: relative; display: block; min-width: 150px; }
+    .amount-field span { position: absolute; top: 50%; left: 12px; color: #8a958e; font-size: 13px; transform: translateY(-50%); }
+    .amount-field input { width: 100%; padding: 10px 12px 10px 28px; border: 1px solid #e8ede9; border-radius: 8px; outline: none; color: #28352e; background: #fbfcfb; font-size: 13px; transition: border-color 120ms, box-shadow 120ms; }
+    .amount-field input:focus { border-color: #69a985; box-shadow: 0 0 0 3px rgb(22 121 76 / 10%); }
+    .amount-field input::-webkit-inner-spin-button, .amount-field input::-webkit-outer-spin-button { margin: 0; appearance: none; }
+    .amount-field input[type="number"] { appearance: textfield; }
+    .expense-upload { display: grid; justify-items: start; gap: 5px; margin-bottom: 8px; }
+    .upload-button, .download-button { padding: 8px 11px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .file-input { display: none; }
+    .file-status { max-width: 220px; margin: 0; color: var(--muted); font-size: 10px; font-weight: 400; letter-spacing: normal; line-height: 1.4; text-transform: none; white-space: normal; overflow-wrap: anywhere; }
+    .expense-heading { display: inline-block; }
+
+    .chart-frame { position: relative; height: 380px; }
+    .chart-actions { display: flex; justify-content: flex-end; margin: -4px 0 14px; }
+    .chart-error { margin: 0; padding: 18px; border-radius: 10px; color: #8a3d25; background: #fff1eb; font-size: 13px; }
+    .footer-note { margin: 15px 0 0; color: var(--muted); font-size: 11px; text-align: center; }
+
+    @media (max-width: 650px) {
+      .app-shell { width: min(100% - 28px, 560px); padding-top: 24px; }
+      .topbar { margin-bottom: 36px; }
+      .summary-grid { grid-template-columns: 1fr; gap: 9px; }
+      .summary-card { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; }
+      .summary-label { margin: 0; }
+      .summary-value { font-size: 19px; }
+      .panel { padding: 18px 14px; }
+      .username-form { padding: 16px; }
+      .tabs { padding: 12px 16px; }
+      .section-heading { margin-bottom: 15px; }
+      .amount-field { min-width: 132px; }
+      .chart-frame { height: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">$</span><span>Bucks2Bar</span></div>
+      <span class="currency-badge">USD · US DOLLAR</span>
+    </header>
+
+    <section class="intro" aria-labelledby="page-title">
+      <p class="eyebrow">Your year, at a glance</p>
+      <h1 id="page-title">Make your money make sense.</h1>
+      <p class="subtitle">Track what comes in and what goes out, month by month.</p>
+    </section>
+
+    <section class="summary-grid" aria-label="Annual totals">
+      <article class="summary-card">
+        <span class="summary-label">Total income</span>
+        <strong class="summary-value income" id="total-income">$0.00</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Total expenses</span>
+        <strong class="summary-value expenses" id="total-expenses">$0.00</strong>
+      </article>
+      <article class="summary-card">
+        <span class="summary-label">Net balance</span>
+        <strong class="summary-value" id="net-balance">$0.00</strong>
+      </article>
+    </section>
+
+    <section class="workspace" aria-label="Budget workspace">
+      <form class="username-form" id="username-form">
+        <label for="username">Username</label>
+        <input
+          id="username"
+          name="username"
+          type="text"
+          minlength="5"
+          pattern="(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9\s]).{5,}"
+          title="Use at least 5 characters, including an uppercase letter, a number, and a special character."
+          aria-describedby="username-help username-status"
+          autocomplete="username"
+          required
+        >
+        <p class="form-help" id="username-help">At least 5 characters, including an uppercase letter, a number, and a special character.</p>
+        <button class="username-submit" type="submit">Submit</button>
+        <p class="form-status" id="username-status" aria-live="polite"></p>
+      </form>
+
+      <div class="tabs" role="tablist" aria-label="Budget views">
+        <button class="tab" id="data-tab" type="button" role="tab" aria-selected="true" aria-controls="data-panel" tabindex="0">Data</button>
+        <button class="tab" id="chart-tab" type="button" role="tab" aria-selected="false" aria-controls="chart-panel" tabindex="-1">Chart</button>
+      </div>
+
+      <section class="panel" id="data-panel" role="tabpanel" aria-labelledby="data-tab">
+        <div class="section-heading">
+          <div>
+            <h2>Monthly breakdown</h2>
+            <p class="section-note">Enter your income and expenses for each month.</p>
+          </div>
+          <span class="unit-note">All amounts in USD</span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">Month</th>
+                <th scope="col">Income</th>
+                <th scope="col">
+                  <div class="expense-upload">
+                    <button class="upload-button" id="upload-expense-files" type="button">Upload expense files</button>
+                    <input
+                      class="file-input"
+                      id="expense-files"
+                      type="file"
+                      accept=".csv,.pdf,.xls,.xlsx,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+                      multiple
+                      aria-label="Choose CSV, PDF, or Excel expense files"
+                    >
+                    <span class="file-status" id="file-status" aria-live="polite"></span>
+                    <span class="file-status">Files are selected locally; nothing is uploaded.</span>
+                  </div>
+                  <span class="expense-heading">Expenses</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody id="budget-rows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel" id="chart-panel" role="tabpanel" aria-labelledby="chart-tab" hidden>
+        <div class="section-heading">
+          <div>
+            <h2>Income vs. expenses</h2>
+            <p class="section-note">Compare your monthly cash flow across the year.</p>
+          </div>
+          <span class="unit-note">All amounts in USD</span>
+        </div>
+        <div class="chart-actions">
+          <button class="download-button" id="download-chart" type="button">Download chart as PNG</button>
+        </div>
+        <div class="chart-frame">
+          <canvas id="budget-chart" role="img" aria-label="Bar chart comparing monthly income and expenses"></canvas>
+          <p class="chart-error" id="chart-error" role="alert" hidden>The chart library could not be loaded. Check your internet connection and reload the page.</p>
+        </div>
+      </section>
+    </section>
+    <p class="footer-note">Your figures are not sent anywhere. Reload to start fresh.</p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>
