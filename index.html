@@ -55,6 +55,7 @@
     .username-form input:focus { border-color: #69a985; box-shadow: 0 0 0 3px rgb(22 121 76 / 10%); }
     .form-help, .form-status { margin: 0; color: var(--muted); font-size: 11px; line-height: 1.5; }
     .form-status:not(:empty) { color: var(--green); }
+    .form-status.error { color: #a33c24; }
     .username-submit { padding: 10px 16px; font-size: 12px; font-weight: 700; }
     .tabs { display: flex; gap: 10px; padding: 12px 24px; border-bottom: 1px solid var(--line); }
     .tab { position: relative; padding: 9px 14px; color: white; background: #000; cursor: pointer; font-size: 13px; font-weight: 700; }
@@ -82,6 +83,8 @@
     .upload-button, .download-button { padding: 8px 11px; font-size: 11px; font-weight: 700; white-space: nowrap; }
     .file-input { display: none; }
     .file-status { max-width: 220px; margin: 0; color: var(--muted); font-size: 10px; font-weight: 400; letter-spacing: normal; line-height: 1.4; text-transform: none; white-space: normal; overflow-wrap: anywhere; }
+    .file-status[data-state="error"] { color: #a33c24; }
+    .file-status[data-state="success"] { color: var(--green); }
     .expense-heading { display: inline-block; }
 
     .chart-frame { position: relative; height: 380px; }
@@ -178,9 +181,8 @@
                       class="file-input"
                       id="expense-files"
                       type="file"
-                      accept=".csv,.pdf,.xls,.xlsx,text/csv,application/pdf,application/vnd.ms-excel,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
-                      multiple
-                      aria-label="Choose CSV, PDF, or Excel expense files"
+                      accept=".csv,text/csv"
+                      aria-label="Choose a CSV expense file"
                     >
                     <span class="file-status" id="file-status" aria-live="polite"></span>
                     <span class="file-status">Files are selected locally; nothing is uploaded.</span>
